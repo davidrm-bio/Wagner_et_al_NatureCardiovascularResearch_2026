@@ -104,6 +104,22 @@ data2["gene"] = "Ifng"
 data_total = pd.concat([data, data2])
 data_total.to_excel(figure_path / "Table_Il33_Ifng_MeanSEM_OnBatch_scRNA_HamzaLukasT.xlsx", index=False)
 
+
+# DGE using Mast
+adata_lymph = adata[adata.obs.annotation == "LymphEC"].copy()
+sc.pp.filter_genes(adata_lymph, min_cells=5)
+df = do.tl.run_mast(adata_lymph, cond_key="condition", reference="Young", disease="Old")
+print(df[df.GeneName == "Il33"])
+adata_nk = adata[adata.obs.annotation == "NK"].copy()
+sc.pp.filter_genes(adata_nk, min_cells=5)
+df = do.tl.run_mast(adata_nk, cond_key="condition", reference="Young", disease="Old")
+print(df[df.GeneName == "Ifng"])
+adata_t = adata[adata.obs.annotation == "T_cells"].copy()
+sc.pp.filter_genes(adata_t, min_cells=5)
+df = do.tl.run_mast(adata_t, cond_key="condition", reference="Young", disease="Old")
+print(df[df.GeneName == "Ifng"])
+
+
 # Figure 5b
 do.pl.umap(
     adata, "annotation", figsize=(6, 5), path=figure_path, filename="UMAP_Annot.pdf",
